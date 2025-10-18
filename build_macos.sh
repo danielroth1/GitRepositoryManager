@@ -12,6 +12,26 @@ VENV_DIR=.venv
 PYINSTALLER_VERSION=5.13.2
 APP_MAIN=git_repository_manager.py
 EXE_NAME=GitRepositoryManager
+PKG_VERSION="1.0"
+
+# safe_rm: attempt to remove a path, fix ownership with sudo if needed
+safe_rm() {
+  local target="$1"
+  if [ -e "$target" ]; then
+    echo "Removing existing $target"
+    rm -rf "$target" 2>/dev/null || true
+    if [ -e "$target" ]; then
+      echo "Could not remove $target due to permissions. Trying to fix ownership (sudo may be required)..."
+      if command -v sudo >/dev/null 2>&1; then
+        sudo chown -R "$(id -u):$(id -g)" "$target" || true
+        sudo rm -rf "$target" || true
+      else
+        echo "sudo not available; please remove $target manually and re-run the script."
+        exit 1
+      fi
+    fi
+  fi
+}
 
 if [ ! -d "$VENV_DIR" ]; then
   echo "Creating virtual environment in $VENV_DIR..."
@@ -55,25 +75,6 @@ EXECUTABLE_PATH="dist/$EXE_NAME/$EXE_NAME"
 
 if [ -f "$EXECUTABLE_PATH" ] && [ ! -d "$APP_BUNDLE_DIR" ]; then
   echo "Creating minimal .app bundle wrapper: $APP_BUNDLE_DIR"
-  # Ensure previous artifacts are removed safely (some files like CodeResources may be owned by root)
-  safe_rm() {
-    local target="$1"
-    if [ -e "$target" ]; then
-      echo "Removing existing $target"
-      rm -rf "$target" 2>/dev/null || true
-      if [ -e "$target" ]; then
-        echo "Could not remove $target due to permissions. Trying to fix ownership (sudo may be required)..."
-        if command -v sudo >/dev/null 2>&1; then
-          sudo chown -R "$(id -u):$(id -g)" "$target" || true
-          sudo rm -rf "$target" || true
-        else
-          echo "sudo not available; please remove $target manually and re-run the script."
-          exit 1
-        fi
-      fi
-    fi
-  }
-
   safe_rm "dist/$APP_BUNDLE_NAME"
   safe_rm "dist/pkgroot"
   mkdir -p "$APP_BUNDLE_DIR/Contents/MacOS"
