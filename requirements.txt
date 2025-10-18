@@ -1,0 +1,12 @@
+# External dependencies
+pywin32
+pyautogui
+joblib==0.11
+
+# Standard library modules used:
+# - tkinter (included with Python)
+# - os, re, json, subprocess, pathlib (standard library)
+# - threading, datetime, hashlib (standard library)
+
+# If you want to create an executable, you can use:
+# pyinstaller==5.13.2
