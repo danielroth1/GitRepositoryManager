@@ -22,7 +22,7 @@ REM Install runtime dependencies
 python -m pip install -r requirements.txt
 
 REM Ensure specific PyInstaller version (can be adjusted)
-python -m pip install pyinstaller==%PYINSTALLER_VERSION%
+python -m pip install pyinstaller
 
 echo.
 echo Building (directory mode for easier persistence of app_data.json)...
@@ -35,7 +35,7 @@ IF %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo Optional: build single-file executable (slower startup) - uncomment below if desired
-pyinstaller --noconfirm --clean --onefile --name %EXE_NAME% --windowed --add-data "app_data.json;." %APP_MAIN%
+pyinstaller --noconfirm --clean --onefile --name %EXE_NAME% --windowed %APP_MAIN%
 
 echo.
 echo Build complete.
